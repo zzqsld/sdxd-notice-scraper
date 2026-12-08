@@ -134,7 +134,7 @@ def run():
                 article_processor.generate_txt_doc(
                     items=new_items,
                     output_path=doc_path,
-                    max_size_mb=100,
+                    max_size_mb=0.35,  # 知识库平台对单文件大小有限制（实测 362KB 成功 / 816KB 失败），按 350KB 分卷
                     progress_callback=lambda c, t, title: print(f"  [{c}/{t}] {title}"),
                     download_images=DOWNLOAD_IMAGES
                 )
