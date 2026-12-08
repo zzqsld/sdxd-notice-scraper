@@ -1,4 +1,4 @@
-name: Scrape and Generate Word
+name: Scrape and Generate Docs
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -17,7 +17,7 @@ on:
           - incremental
           - full
       download_images:
-        description: 'Whether to keep image links in Word output'
+        description: 'Whether to keep image links in the output'
         required: true
         default: 'yes'
         type: choice

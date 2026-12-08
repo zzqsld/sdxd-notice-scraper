@@ -122,16 +122,16 @@ def run():
                 for item in new_items:
                     history[url].add(item['link'])
                 
-                # Generate Word doc
+                # Generate txt doc
                 date_str = datetime.now().strftime("%Y%m%d_%H%M%S")
                 mode_suffix = "full" if FULL_CRAWL else "incremental"
                 image_suffix = "img" if DOWNLOAD_IMAGES else "noimg"
-                doc_name = f"{name}_{mode_suffix}_{image_suffix}_{date_str}.docx"
+                doc_name = f"{name}_{mode_suffix}_{image_suffix}_{date_str}.txt"
                 doc_path = os.path.join(OUTPUT_DIR, doc_name)
-                
-                print(f"Generating Word document: {doc_path}")
-                
-                article_processor.generate_word_doc(
+
+                print(f"Generating text document: {doc_path}")
+
+                article_processor.generate_txt_doc(
                     items=new_items,
                     output_path=doc_path,
                     max_size_mb=100,

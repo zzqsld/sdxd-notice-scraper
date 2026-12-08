@@ -7,15 +7,17 @@ def main() -> None:
     if not root.exists():
         return
 
-    # New format: {category}_{mode}_{image}_{timestamp}.docx
+    # New format: {category}_{mode}_{image}_{timestamp}.(docx|txt)
     new_pattern = re.compile(
-        r"^(?P<category>.+?)_(?:full|incremental)_(?:img|noimg)_(?P<ts>\d{8}_\d{6})\.docx$"
+        r"^(?P<category>.+?)_(?:full|incremental)_(?:img|noimg)_(?P<ts>\d{8}_\d{6})\.(?:docx|txt)$"
     )
     # Legacy format: {category}_{timestamp}.docx
     old_pattern = re.compile(r"^(?P<category>.+?)_(?P<ts>\d{8}_\d{6})\.docx$")
     category_groups: dict[str, list[tuple[str, Path]]] = {}
 
-    for path in root.glob("*.docx"):
+    for path in root.iterdir():
+        if not path.is_file():
+            continue
         match = new_pattern.match(path.name)
         if not match:
             match = old_pattern.match(path.name)

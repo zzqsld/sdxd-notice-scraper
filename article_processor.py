@@ -341,6 +341,117 @@ def generate_word_doc(items, output_path, max_size_mb=100, progress_callback=Non
             part_path = f"{base_name}_part{current_part}{ext}"
             doc.save(part_path)
 
+def markdown_to_plain_lines(markdown_text, keep_image_links=True):
+    """
+    将 fetch_article_content 返回的 Markdown 文本转换为纯文本行列表
+    图片按 keep_image_links 决定是否保留为 "图片链接: src" 行
+    """
+    parts = re.split(r'!\[([^\]]*)\]\(([^)]+)\)', markdown_text)
+    lines = []
+
+    i = 0
+    while i < len(parts):
+        text = parts[i].strip()
+        if text:
+            for line in text.splitlines():
+                line = line.strip()
+                if line:
+                    lines.append(line)
+
+        if i + 2 < len(parts):
+            src = parts[i + 2]
+            if keep_image_links:
+                lines.append(f"图片链接: {src}")
+            i += 3  # 跳过 alt 和 src
+        else:
+            i += 1
+
+    return lines
+
+def generate_txt_doc(items, output_path, max_size_mb=100, progress_callback=None, stop_event=None, pause_event=None, start_index=1, download_images=True):
+    """
+    与 generate_word_doc 逻辑一致，但输出纯文本 .txt 文件，便于知识库直接解析
+    每篇文章结构:
+        【标题】...
+        发布日期: ...
+        原文链接: ...
+
+        正文:
+        ...
+
+        ==================================================
+    """
+    separator = "=" * 50
+    max_bytes = int(max_size_mb * 1024 * 1024)
+    total = len(items)
+    current_part = 1
+    base_name, ext = os.path.splitext(output_path)
+    blocks = []
+    blocks_bytes = 0
+
+    def flush(part_index):
+        path = output_path if part_index == 1 else f"{base_name}_part{part_index}{ext}"
+        # utf-8-sig 带 BOM，避免解析器把无 BOM 的 txt 误判为 GBK 导致中文乱码
+        with open(path, "w", encoding="utf-8-sig") as f:
+            f.write("\n".join(blocks))
+        return path
+
+    # 调整切片，start_index 是 1-based
+    process_items = items[start_index - 1:]
+
+    for i, item in enumerate(process_items):
+        real_index = start_index + i
+
+        # 检查停止信号
+        if stop_event and stop_event.is_set():
+            if progress_callback:
+                progress_callback(real_index - 1, total, "任务已终止")
+            break
+
+        # 检查暂停信号
+        if pause_event:
+            while pause_event.is_set():
+                if stop_event and stop_event.is_set():
+                    break
+                time.sleep(0.5)
+
+        if progress_callback:
+            progress_callback(real_index, total, item['title'])
+
+        # 抓取内容
+        content = fetch_article_content(item['link'])
+
+        # 组装文章块
+        lines = [
+            item['title'],
+            f"发布日期: {item['date']}",
+            f"原文链接: {item['link']}",
+            "",
+            "正文:",
+        ]
+        lines.extend(markdown_to_plain_lines(content, keep_image_links=download_images))
+        block = "\n".join(lines) + "\n\n" + separator + "\n"
+        block_bytes = len(block.encode("utf-8"))
+
+        # 检查大小，超限先落盘当前分卷
+        if blocks and blocks_bytes + block_bytes > max_bytes:
+            part_path = flush(current_part)
+            if progress_callback:
+                progress_callback(real_index, total, f"已保存分卷: {os.path.basename(part_path)}")
+            blocks = []
+            blocks_bytes = 0
+            current_part += 1
+
+        blocks.append(block)
+        blocks_bytes += block_bytes
+
+        # 避免请求过快
+        time.sleep(0.5)
+
+    # 保存剩余内容
+    if blocks:
+        flush(current_part)
+
 class ProcessorApp:
     def __init__(self, root):
         self.root = root
