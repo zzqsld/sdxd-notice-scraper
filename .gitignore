@@ -14,6 +14,5 @@ test_*.txt
 links.txt
 out.txt
 config.json
-# Keep history.json and output docx files as per requirement
-output/*.txt
-!output/*.docx
+# Keep history.json and output files (txt/docx) as per requirement
+# 注意：output 下的结果文件需要提交，不要忽略；temp_*.txt 已在上面单独忽略
