@@ -1,0 +1,8 @@
+﻿【通知公告】山东现代学院2027年高层次人才招聘公告 | 时间：2026-12-31 | 类型：通知公告
+发布日期: 2026-12-31
+原文链接: http://rs.sdxd.edu.cn/detail/20261231162844vq0jo5h06iquzjeipf.html
+
+正文:
+抓取失败: HTTPConnectionPool(host='rs.sdxd.edu.cn', port=80): Read timed out.
+
+==================================================
